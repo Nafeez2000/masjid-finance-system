@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Chapters</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1 id="title"></h1>
+
+<h2>Add Chapter</h2>
+<form id="chapterForm">
+  <input id="chapterTitle" placeholder="Example: Chapter 1: Faith" required>
+  <input id="pdfLink" placeholder="PDF Link">
+  <input id="videoLink" placeholder="Video Link">
+  <button type="submit">Add Chapter</button>
+</form>
+
+<h2>Chapters</h2>
+<div id="chaptersList"></div>
+
+<a href="lms.html">Back to LMS</a>
+
+<script>
+const API = "http://localhost:3000";
+const params = new URLSearchParams(window.location.search);
+const bookId = params.get("book_id");
+const bookTitle = params.get("book_title");
+
+title.innerText = bookTitle + " - Chapters";
+
+chapterForm.addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  await fetch(`${API}/chapter`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      book_id: bookId,
+      title: chapterTitle.value,
+      pdf_link: pdfLink.value,
+      video_link: videoLink.value
+    })
+  });
+
+  chapterTitle.value = "";
+  pdfLink.value = "";
+  videoLink.value = "";
+
+  loadChapters();
+});
+
+async function loadChapters() {
+  const res = await fetch(`${API}/chapters/${bookId}`);
+  const chapters = await res.json();
+
+  chaptersList.innerHTML = chapters.map(c => `
+    <div class="card">
+      <h3>${c.title}</h3>
+
+      ${c.pdf_link ? `<p><a href="${c.pdf_link}" target="_blank">Open PDF</a></p>` : ""}
+
+      ${c.video_link ? `
+        <p><a href="${c.video_link}" target="_blank">Watch Video</a></p>
+      ` : ""}
+    </div>
+  `).join("");
+}
+
+loadChapters();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Monthly Reports</title>
+</head>
+<body>
+
+<h1>Monthly Financial Reports</h1>
+
+<input type="month" id="monthPicker">
+
+<button onclick="loadReport()">
+  Generate Report
+</button>
+
+<button onclick="exportPDF()">
+  Export PDF
+</button>
+
+<hr>
+
+<h2 id="monthTitle"></h2>
+
+<p id="donations"></p>
+<p id="expenses"></p>
+<p id="balance"></p>
+
+<h3>Donations</h3>
+<table border="1" width="100%">
+  <thead>
+    <tr>
+      <th>Date</th>
+      <th>Donor</th>
+      <th>Amount</th>
+    </tr>
+  </thead>
+  <tbody id="donationTable"></tbody>
+</table>
+
+<br>
+
+<h3>Expenses</h3>
+<table border="1" width="100%">
+  <thead>
+    <tr>
+      <th>Date</th>
+      <th>Title</th>
+      <th>Amount</th>
+      <th>Category</th>
+    </tr>
+  </thead>
+  <tbody id="expenseTable"></tbody>
+</table>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+
+async function loadReport() {
+  const month = document.getElementById("monthPicker").value;
+
+  const res = await fetch(`http://localhost:3000/monthly-report/${month}`);
+  const data = await res.json();
+
+  document.getElementById("monthTitle").innerText = `Report for ${month}`;
+  document.getElementById("donations").innerText =
+    `Total Donations: LKR ${data.totalDonations.toLocaleString()}`;
+  document.getElementById("expenses").innerText =
+    `Total Expenses: LKR ${data.totalExpenses.toLocaleString()}`;
+  document.getElementById("balance").innerText =
+    `Balance: LKR ${data.balance.toLocaleString()}`;
+
+  document.getElementById("donationTable").innerHTML =
+    data.donations.map(d => `
+      <tr>
+        <td>${d.date}</td>
+        <td>${d.name}</td>
+        <td>LKR ${Number(d.amount).toLocaleString()}</td>
+      </tr>
+    `).join("");
+
+  document.getElementById("expenseTable").innerHTML =
+    data.expenses.map(e => `
+      <tr>
+        <td>${e.date}</td>
+        <td>${e.title}</td>
+        <td>LKR ${Number(e.amount).toLocaleString()}</td>
+        <td>${e.category}</td>
+      </tr>
+    `).join("");
+}
+
+function exportPDF() {
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+
+  let y = 20;
+
+  doc.setFontSize(20);
+  doc.text("Masjid Monthly Financial Report", 20, y);
+
+  y += 20;
+
+  doc.setFontSize(12);
+
+  doc.text(
+    document.getElementById("monthTitle").innerText,
+    20,
+    y
+  );
+
+  y += 10;
+
+  doc.text(
+    document.getElementById("donations").innerText,
+    20,
+    y
+  );
+
+  y += 10;
+
+  doc.text(
+    document.getElementById("expenses").innerText,
+    20,
+    y
+  );
+
+  y += 10;
+
+  doc.text(
+    document.getElementById("balance").innerText,
+    20,
+    y
+  );
+
+  y += 20;
+
+  doc.setFontSize(14);
+  doc.text("DONATIONS", 20, y);
+
+  y += 10;
+
+  const donationRows =
+    document.querySelectorAll("#donationTable tr");
+
+  donationRows.forEach(row => {
+
+    const cells = row.querySelectorAll("td");
+
+    const line =
+      `${cells[0].innerText} | ${cells[1].innerText} | ${cells[2].innerText}`;
+
+    doc.setFontSize(10);
+    doc.text(line, 20, y);
+
+    y += 7;
+  });
+
+  y += 10;
+
+  doc.setFontSize(14);
+  doc.text("EXPENSES", 20, y);
+
+  y += 10;
+
+  const expenseRows =
+    document.querySelectorAll("#expenseTable tr");
+
+  expenseRows.forEach(row => {
+
+    const cells = row.querySelectorAll("td");
+
+    const line =
+      `${cells[0].innerText} | ${cells[1].innerText} | ${cells[2].innerText} | ${cells[3].innerText}`;
+
+    doc.setFontSize(10);
+    doc.text(line, 20, y);
+
+    y += 7;
+  });
+
+  doc.save("monthly-report.pdf");
+}
+
+</script>
+</body>
+</html>

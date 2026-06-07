@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Books</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1 id="title"></h1>
+
+<h2>Add Book</h2>
+<form id="bookForm">
+  <input id="bookTitle" placeholder="Example: Islamic Studies Book 1" required>
+  <button type="submit">Add Book</button>
+</form>
+
+<h2>Books</h2>
+<div id="booksList"></div>
+
+<a href="lms.html">Back to Grades</a>
+
+<script>
+const API = "http://localhost:3000";
+const params = new URLSearchParams(window.location.search);
+const gradeId = params.get("grade_id");
+const gradeName = params.get("grade_name");
+
+title.innerText = gradeName + " - Books";
+
+bookForm.addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  await fetch(`${API}/book`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      grade_id: gradeId,
+      title: bookTitle.value
+    })
+  });
+
+  bookTitle.value = "";
+  loadBooks();
+});
+
+async function loadBooks() {
+  const res = await fetch(`${API}/books/${gradeId}`);
+  const books = await res.json();
+
+  booksList.innerHTML = books.map(b => `
+    <div class="card">
+      <h3>${b.title}</h3>
+      <a href="chapters.html?book_id=${b.id}&book_title=${b.title}">
+        View Chapters
+      </a>
+    </div>
+  `).join("");
+}
+
+loadBooks();
+</script>
+
+</body>
+</html>

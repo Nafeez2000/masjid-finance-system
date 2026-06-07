@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Staff Management</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="app-body">
+
+<div class="layout">
+
+  <aside class="sidebar">
+    <h2>Masjid App</h2>
+
+    <a href="index.html">Finance</a>
+    <a href="staff.html" class="active">Staff</a>
+    <a href="lms-dashboard.html">LMS Dashboard</a>
+    <a href="lms.html">Grades</a>
+  </aside>
+
+  <main class="main">
+
+    <div class="topbar">
+      <div>
+        <h1>Staff Management</h1>
+<button class="primary-btn" onclick="logout()">
+  Logout
+</button>
+        <p>Manage imam, teachers, admin staff and workers.</p>
+      </div>
+    </div>
+
+    <section class="panel">
+
+      <h2>Add Staff Member</h2>
+
+      <form id="staffForm" class="grid-form">
+
+        <input id="name" placeholder="Full Name" required>
+        <input id="role" placeholder="Role / Position" required>
+        <input id="phone" placeholder="Phone">
+        <input id="email" placeholder="Email">
+        <input id="address" placeholder="Address">
+        <input id="salary" placeholder="Salary" type="number">
+        <input id="joined_date" type="date">
+
+        <button type="submit">Save Staff</button>
+
+      </form>
+
+    </section>
+
+    <section class="panel">
+
+      <div class="section-header">
+        <h2>All Staff</h2>
+        <span id="staffCount" class="badge">0 Staff</span>
+      </div>
+
+      <div id="staffCards" class="staff-grid"></div>
+
+    </section>
+
+    <section class="dashboard-grid">
+
+  <div class="dash-card">
+    <span>👳</span>
+    <h3>4</h3>
+    <p>Imams</p>
+  </div>
+
+  <div class="dash-card">
+    <span>👨‍🏫</span>
+    <h3>12</h3>
+    <p>Teachers</p>
+  </div>
+
+  <div class="dash-card">
+    <span>🕌</span>
+    <h3>3</h3>
+    <p>Branches</p>
+  </div>
+
+  <div class="dash-card">
+    <span>📈</span>
+    <h3>92%</h3>
+    <p>Attendance</p>
+  </div>
+
+</section>
+
+  </main>
+
+</div>
+
+<script>
+if (localStorage.getItem("loggedIn") !== "true") {
+  window.location.href = "login.html";
+}
+function logout() {
+  localStorage.removeItem("loggedIn");
+  window.location.href = "login.html";
+}
+const API = "http://localhost:3000";
+
+document.getElementById("staffForm").addEventListener("submit", async function(e) {
+
+  e.preventDefault();
+
+  const staff = {
+    name: name.value,
+    role: role.value,
+    phone: phone.value,
+    email: email.value,
+    address: address.value,
+    salary: salary.value,
+    joined_date: joined_date.value
+  };
+
+  await fetch(`${API}/staff`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(staff)
+  });
+
+  this.reset();
+
+  loadStaff();
+
+});
+
+async function loadStaff() {
+
+  const res = await fetch(`${API}/staff`);
+  const data = await res.json();
+
+  staffCount.innerText = `${data.length} Staff`;
+
+  staffCards.innerHTML = data.map(s => `
+
+    <div class="staff-card">
+
+      <div class="avatar">
+        ${s.name ? s.name.charAt(0).toUpperCase() : "S"}
+      </div>
+
+      <h3>${s.name}</h3>
+
+      <p class="role">${s.role}</p>
+
+      <div class="staff-info">
+
+        <p><strong>Phone:</strong> ${s.phone || "-"}</p>
+
+        <p><strong>Email:</strong> ${s.email || "-"}</p>
+
+        <p><strong>Salary:</strong> ${s.salary || "-"}</p>
+
+        <p><strong>Joined:</strong> ${s.joined_date || "-"}</p>
+
+      </div>
+
+      <button class="danger" onclick="deleteStaff(${s.id})">
+        Delete
+      </button>
+
+    </div>
+
+  `).join("");
+
+}
+
+async function deleteStaff(id) {
+
+  await fetch(`${API}/staff/${id}`, {
+    method: "DELETE"
+  });
+
+  loadStaff();
+
+}
+
+loadStaff();
+
+</script>
+
+</body>
+</html>

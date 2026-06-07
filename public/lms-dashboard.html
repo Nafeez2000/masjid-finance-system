@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>LMS Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="premium-body">
+
+<div class="app-shell">
+
+  <aside class="premium-sidebar lms-sidebar">
+    <div class="brand">
+      <div class="brand-logo">📚</div>
+      <div>
+        <h2>Masjid LMS</h2>
+        <p>Learning Portal</p>
+      </div>
+    </div>
+
+    <nav>
+      <a href="index.html">Finance</a>
+      <a href="staff.html">Staff Records</a>
+      <a href="lms-dashboard.html" class="active">LMS Dashboard</a>
+      <a href="lms.html">Grades</a>
+    </nav>
+<button class="primary-btn" onclick="logout()">
+  Logout
+</button>
+  </aside>
+
+  <main class="premium-main">
+
+    <div class="lms-hero">
+      <div>
+        <span class="mini-label">Learning Dashboard</span>
+        <h1>Islamic Learning Overview</h1>
+        <p>Track grades, books, chapters, tasks and learning activities.</p>
+      </div>
+
+      <div class="lms-stat">
+        <span>Active Grades</span>
+        <strong id="totalGrades">0</strong>
+      </div>
+    </div>
+
+    <section class="dashboard-grid">
+
+      <div class="dash-card">
+        <span>📘</span>
+        <h3 id="booksCount">0</h3>
+        <p>Total Books</p>
+      </div>
+
+      <div class="dash-card">
+        <span>📄</span>
+        <h3 id="chaptersCount">0</h3>
+        <p>Total Chapters</p>
+      </div>
+
+      <div class="dash-card">
+        <span>✅</span>
+        <h3>8</h3>
+        <p>Completed Lessons</p>
+      </div>
+
+      <div class="dash-card">
+        <span>⭐</span>
+        <h3>92%</h3>
+        <p>Average Progress</p>
+      </div>
+
+    </section>
+
+<section class="quick-actions-grid">
+
+  <div class="quick-card">
+    <span>📚</span>
+    <h3>Manage Grades</h3>
+    <p>Create and organize Islamic learning grades.</p>
+  </div>
+
+  <div class="quick-card">
+    <span>🎥</span>
+    <h3>Video Lessons</h3>
+    <p>Manage video lessons for each chapter.</p>
+  </div>
+
+  <div class="quick-card">
+    <span>🧾</span>
+    <h3>PDF Notes</h3>
+    <p>Store books, notes, and learning resources.</p>
+  </div>
+
+  <div class="quick-card">
+    <span>👨‍🎓</span>
+    <h3>Student Learning</h3>
+    <p>Track progress, lessons, and future student records.</p>
+  </div>
+
+</section>
+
+    <section class="lms-dashboard-layout">
+
+      <div class="premium-panel">
+        <div class="panel-title">
+          <h2>Course Progress</h2>
+          <p>Current learning progress overview.</p>
+        </div>
+
+        <div class="progress-item">
+          <div>
+            <strong>Islamic Studies</strong>
+            <span>75%</span>
+          </div>
+          <div class="progress-bar">
+            <div style="width: 75%;"></div>
+          </div>
+        </div>
+
+        <div class="progress-item">
+          <div>
+            <strong>Quran Lessons</strong>
+            <span>60%</span>
+          </div>
+          <div class="progress-bar">
+            <div style="width: 60%;"></div>
+          </div>
+        </div>
+
+        <div class="progress-item">
+          <div>
+            <strong>Akhlaq</strong>
+            <span>45%</span>
+          </div>
+          <div class="progress-bar">
+            <div style="width: 45%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="premium-panel">
+        <div class="panel-title">
+          <h2>Upcoming Classes</h2>
+          <p>Scheduled learning sessions.</p>
+        </div>
+
+        <div class="class-card">
+          <strong>Faith / Iman</strong>
+          <span>Today • 4:00 PM</span>
+        </div>
+
+        <div class="class-card">
+          <strong>Quran Reading</strong>
+          <span>Tomorrow • 5:00 PM</span>
+        </div>
+
+        <div class="class-card">
+          <strong>Good Manners</strong>
+          <span>Friday • 3:30 PM</span>
+        </div>
+      </div>
+
+      <div class="premium-panel">
+        <div class="panel-title">
+          <h2>Tasks</h2>
+          <p>Student learning reminders.</p>
+        </div>
+
+        <label class="task-item">
+          <input type="checkbox">
+          Read Chapter 1
+        </label>
+
+        <label class="task-item">
+          <input type="checkbox" checked>
+          Watch lesson video
+        </label>
+
+        <label class="task-item">
+          <input type="checkbox">
+          Complete worksheet
+        </label>
+      </div>
+
+      <div class="premium-panel">
+        <div class="panel-title">
+          <h2>Attendance</h2>
+          <p>This month attendance rate.</p>
+        </div>
+
+        <div class="attendance-circle">
+          <strong>85%</strong>
+        </div>
+      </div>
+
+      <div class="premium-panel wide-panel">
+        <div class="panel-title">
+          <h2>Announcements</h2>
+          <p>Important messages for students and parents.</p>
+	  <form id="announcementForm" class="inline-form">
+
+           <input id="announcementTitle" placeholder="Announcement Title" required>
+
+           <input id="announcementMessage" placeholder="Announcement Message" required>
+
+           <button type="submit">
+             Add Announcement
+           </button>
+
+          </form>
+
+        </div>
+
+        <div id="announcementsList"></div>
+
+        
+      </div>
+
+    </section>
+<section class="premium-panel">
+
+  <div class="panel-title">
+    <h2>Recent LMS Activity</h2>
+    <p>Latest updates from the learning system.</p>
+  </div>
+
+  <div class="activity-list">
+
+    <div class="activity-item">
+      <div class="activity-dot"></div>
+      <div>
+        <strong>New Quran chapter uploaded</strong>
+        <p>Grade 2 • 10 minutes ago</p>
+      </div>
+    </div>
+
+    <div class="activity-item">
+      <div class="activity-dot"></div>
+      <div>
+        <strong>Islamic Studies PDF added</strong>
+        <p>Grade 1 • 1 hour ago</p>
+      </div>
+    </div>
+
+    <div class="activity-item">
+      <div class="activity-dot"></div>
+      <div>
+        <strong>New video lesson published</strong>
+        <p>Akhlaq Course • Today</p>
+      </div>
+    </div>
+
+  </div>
+
+</section>
+
+  </main>
+
+</div>
+
+<script>
+if (localStorage.getItem("loggedIn") !== "true") {
+  window.location.href = "login.html";
+}
+function logout() {
+  localStorage.removeItem("loggedIn");
+  window.location.href = "login.html";
+}
+const API = "http://localhost:3000";
+
+async function loadSummary() {
+  const res = await fetch(`${API}/lms-summary`);
+  const data = await res.json();
+
+  totalGrades.innerText = data.grades;
+  booksCount.innerText = data.books;
+  chaptersCount.innerText = data.chapters;
+}
+
+loadSummary();
+ document.getElementById("announcementForm")
+.addEventListener("submit", async function(e) {
+
+  e.preventDefault();
+
+  await fetch(`${API}/announcement`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      title: announcementTitle.value,
+      message: announcementMessage.value,
+      date: new Date().toISOString().split("T")[0]
+    })
+  });
+
+  this.reset();
+
+  loadAnnouncements();
+
+});
+
+async function loadAnnouncements() {
+
+  const res = await fetch(`${API}/announcements`);
+
+  const announcements = await res.json();
+
+  announcementsList.innerHTML = announcements.map(a => `
+
+    <div class="announcement">
+
+      <strong>${a.title}</strong>
+
+      <p>${a.message}</p>
+
+      <small>${a.date}</small>
+
+      <br><br>
+
+      <button onclick="deleteAnnouncement(${a.id})">
+        Delete
+      </button>
+
+    </div>
+
+  `).join("");
+
+}
+
+async function deleteAnnouncement(id) {
+
+  await fetch(`${API}/announcement/${id}`, {
+    method: "DELETE"
+  });
+
+  loadAnnouncements();
+
+}
+
+loadAnnouncements();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Donate - Masjid Finance</title>
+</head>
+<body>
+
+  <h1>Online Donation Portal</h1>
+  <p>Support the masjid through your donation.</p>
+
+<section>
+  <h2>Bank Transfer / QR Donation</h2>
+
+  <p><strong>Bank:</strong> Your Bank Name</p>
+  <p><strong>Account Name:</strong> Masjid Account Name</p>
+  <p><strong>Account Number:</strong> 0000000000</p>
+  <p><strong>Branch:</strong> Your Branch</p>
+
+  <img
+  src="qr.png"
+  width="220"
+  style="border-radius:20px; margin:20px 0;"
+>
+
+  <p>After making the transfer, submit the form below so the donation can be recorded.</p>
+</section>
+
+  <form id="donationForm">
+    <input id="name" placeholder="Your Name" required>
+    <input id="phone" placeholder="WhatsApp Number">
+    <input id="amount" type="number" placeholder="Amount" required>
+
+    <select id="type">
+      <option>Bank Transfer</option>
+      <option>QR Payment</option>
+      <option>Cash Promise</option>
+    </select>
+
+    <button type="submit">Submit Donation</button>
+  </form>
+
+  <p id="message"></p>
+
+<script>
+const API = "http://localhost:3000";
+
+donationForm.addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  await fetch(`${API}/donation`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+  date: new Date().toISOString().split("T")[0],
+
+  name: document.getElementById("name").value,
+
+  amount: Number(
+    document.getElementById("amount").value
+  ),
+
+  type: document.getElementById("type").value
+})
+  });
+
+  message.innerText = "Thank you! Your donation has been recorded.";
+const donorName = document.getElementById("name").value;
+const donorPhone = document.getElementById("phone").value;
+const donationAmount = document.getElementById("amount").value;
+const donationType = document.getElementById("type").value;
+const donationDate = new Date().toISOString().split("T")[0];
+
+const receiptMessage =
+  `Assalamu Alaikum,
+
+Thank you for your donation.
+
+Donor: ${donorName}
+Amount: LKR ${Number(donationAmount).toLocaleString("en-LK")}
+Date: ${donationDate}
+Payment Method: ${donationType}
+
+May Allah reward you.`;
+
+const whatsappLink =
+  `https://wa.me/${donorPhone}?text=${encodeURIComponent(receiptMessage)}`;
+
+message.innerHTML = `
+  Thank you! Your donation has been recorded.
+  <br><br>
+  <a href="${whatsappLink}" target="_blank">
+    Send Receipt on WhatsApp
+  </a>
+`;
+  donationForm.reset();
+});
+</script>
+
+</body>
+</html>

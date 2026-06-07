@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Masjid Finance Dashboard</title>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #eef3f0;
+      --card: rgba(255, 255, 255, 0.74);
+      --text: #101417;
+      --muted: #687076;
+      --line: rgba(20, 24, 28, 0.08);
+      --green: #0f8f5f;
+      --green-dark: #076342;
+      --gold: #d6a94f;
+      --red: #d84c4c;
+      --shadow: 0 24px 70px rgba(15, 31, 25, 0.12);
+      --soft-shadow: 0 12px 35px rgba(15, 31, 25, 0.09);
+      --radius-xl: 28px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "Inter", sans-serif;
+      background:
+        radial-gradient(circle at 10% 10%, rgba(15, 143, 95, 0.26), transparent 32%),
+        radial-gradient(circle at 85% 18%, rgba(214, 169, 79, 0.25), transparent 30%),
+        linear-gradient(135deg, #f7faf8 0%, #e8f0ec 50%, #f3efe5 100%);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      min-height: 100vh;
+      padding: 22px;
+      gap: 22px;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 22px;
+      height: calc(100vh - 44px);
+      border-radius: var(--radius-xl);
+      background: rgba(255, 255, 255, 0.58);
+      backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow: var(--shadow);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      margin-bottom: 34px;
+    }
+
+    .brand-mark {
+      width: 48px;
+      height: 48px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, var(--green), var(--green-dark));
+      color: white;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+    }
+
+    .brand h1 {
+      font-size: 17px;
+    }
+
+    .brand p {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .nav {
+      display: grid;
+      gap: 8px;
+    }
+
+    .nav a {
+      text-decoration: none;
+      color: #32383d;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 14px;
+      border-radius: 17px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .nav a:hover,
+    .nav a.active {
+      background: rgba(15, 143, 95, 0.1);
+      color: var(--green-dark);
+    }
+
+    .nav-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.8);
+      display: grid;
+      place-items: center;
+    }
+
+    .sidebar-card {
+      padding: 18px;
+      border-radius: 22px;
+      background: linear-gradient(145deg, rgba(15,143,95,0.92), rgba(7,99,66,0.92));
+      color: white;
+    }
+
+    .sidebar-card p {
+      font-size: 13px;
+      opacity: 0.82;
+      line-height: 1.5;
+      margin: 8px 0 14px;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .sidebar-card button {
+      padding: 10px 14px;
+      background: white;
+      color: var(--green-dark);
+    }
+
+    .main {
+      display: grid;
+      gap: 22px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      padding: 8px 4px;
+    }
+
+    .eyebrow {
+      font-size: 13px;
+      color: var(--green-dark);
+      font-weight: 800;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .topbar h2 {
+      font-size: 46px;
+      letter-spacing: -0.06em;
+    }
+
+    .subtext {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    .primary-btn {
+      background: #111716;
+      color: white;
+      padding: 13px 18px;
+    }
+
+    .ghost-btn {
+      background: rgba(255,255,255,0.72);
+      color: var(--text);
+      padding: 13px 18px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+
+    .card {
+      border-radius: var(--radius-xl);
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(22px);
+      box-shadow: var(--soft-shadow);
+      padding: 22px;
+    }
+
+    .stat-label {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: 800;
+    }
+
+    .stat-change {
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--green-dark);
+      font-weight: 800;
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 0.9fr;
+      gap: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .pill {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--green-dark);
+      background: rgba(15, 143, 95, 0.1);
+      padding: 8px 11px;
+      border-radius: 999px;
+    }
+
+    .chart-wrap {
+      height: 310px;
+    }
+
+    .activity-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .activity-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.58);
+    }
+
+    .activity-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .activity-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 15px;
+      display: grid;
+      place-items: center;
+      background: rgba(15, 143, 95, 0.1);
+    }
+
+    .activity-title {
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .activity-date {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .amount-in {
+      color: var(--green-dark);
+      font-weight: 900;
+    }
+
+    .amount-out {
+      color: var(--red);
+      font-weight: 900;
+    }
+
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 13px;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    input,
+    select {
+      width: 100%;
+      border: 1px solid rgba(255,255,255,0.75);
+      outline: none;
+      border-radius: 17px;
+      padding: 14px;
+      font-family: inherit;
+      background: rgba(255,255,255,0.62);
+    }
+
+    .submit-btn {
+      grid-column: 1 / -1;
+      padding: 15px 18px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, var(--green), var(--green-dark));
+      color: white;
+      font-weight: 900;
+    }
+
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .table th,
+    .table td {
+      text-align: left;
+      padding: 14px 8px;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+    }
+
+    .status {
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 900;
+      background: rgba(15, 143, 95, 0.1);
+      color: var(--green-dark);
+    }
+
+    @media (max-width: 1150px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: relative;
+        height: auto;
+      }
+
+      .stats-grid,
+      .content-grid,
+      .bottom-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div>
+        <div class="brand">
+          <div class="brand-mark">☪</div>
+          <div>
+            <h1>Masjid Finance</h1>
+            <p>Finance Control System</p>
+          </div>
+        </div>
+
+        <nav class="nav">
+          <a class="active" href="#"><span class="nav-icon">⌘</span> Dashboard</a>
+          <a href="#donationForm"><span class="nav-icon">＋</span> Donations</a>
+          <a href="#expenseForm"><span class="nav-icon">−</span> Expenses</a>
+          <a href="staff.html"><span class="nav-icon">👥</span> Staff</a>
+          <a href="lms-dashboard.html"><span class="nav-icon">📚</span> LMS</a>
+        </nav>
+<button class="primary-btn" onclick="logout()">
+  Logout
+</button>
+      </div>
+
+      <div class="sidebar-card">
+        <h3>Monthly Report</h3>
+        <p>Generate a clean summary of donations, expenses and balance for the committee.</p>
+        <button onclick="downloadPDF()">Export PDF</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <section class="topbar">
+        <div>
+          <p class="eyebrow">Assalamu Alaikum</p>
+          <h2>Finance Overview</h2>
+          <p class="subtext" id="todayText">Track donations, expenses and monthly balance.</p>
+        </div>
+
+        <div class="top-actions">
+          <button class="ghost-btn">View Reports</button>
+          <button class="primary-btn">+ Add Record</button>
+        </div>
+      </section>
+
+      <section class="stats-grid">
+        <article class="card stat-card">
+          <p class="stat-label">Total Donations</p>
+          <h3 class="stat-value" id="totalDonations">LKR 0</h3>
+          <p class="stat-change">↑ 12.4% this month</p>
+        </article>
+
+        <article class="card stat-card">
+          <p class="stat-label">Total Expenses</p>
+          <h3 class="stat-value" id="totalExpenses">LKR 0</h3>
+          <p class="stat-change">Controlled spending</p>
+        </article>
+
+        <article class="card stat-card">
+          <p class="stat-label">Available Balance</p>
+          <h3 class="stat-value" id="balance">LKR 0</h3>
+          <p class="stat-change">Healthy reserve</p>
+        </article>
+
+        <article class="card stat-card">
+          <p class="stat-label">This Month</p>
+          <h3 class="stat-value" id="monthTotal">LKR 0</h3>
+          <p class="stat-change">May summary</p>
+        </article>
+      </section>
+
+      <section class="content-grid">
+        <article class="card">
+          <div class="card-header">
+            <h3>Donations vs Expenses</h3>
+            <span class="pill">Monthly</span>
+          </div>
+
+          <div class="chart-wrap">
+            <canvas id="financeChart"></canvas>
+          </div>
+        </article>
+
+        <article class="card">
+  <div class="card-header">
+    <h3>Recent Activity</h3>
+    <span class="pill">Live</span>
+  </div>
+
+  <div class="activity-list" id="activityList"></div>
+</article>
+      </section>
+      <section class="card">
+  <div class="card-header">
+    <h3>Expense Categories</h3>
+    <span class="pill">Breakdown</span>
+  </div>
+
+  <div class="chart-wrap">
+    <canvas id="expensePieChart"></canvas>
+  </div>
+</section>
+
+      <section class="bottom-grid">
+        <article class="card" id="donationForm">
+          <div class="card-header">
+            <h3>Add Donation</h3>
+            <span class="pill">Income</span>
+          </div>
+
+          <form class="form-grid" onsubmit="addDonation(event)">
+            <div class="field">
+              <label>Donor / Source</label>
+              <input id="donorName" type="text" placeholder="Friday collection" required>
+            </div>
+
+            <div class="field">
+              <label>Amount</label>
+              <input id="donationAmount" type="number" placeholder="25000" required>
+            </div>
+
+            <div class="field">
+              <label>Payment Method</label>
+              <select id="donationMethod">
+                <option>Cash</option>
+                <option>Bank Transfer</option>
+                <option>Online</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Date</label>
+              <input id="donationDate" type="date">
+            </div>
+
+            <button class="submit-btn" type="submit">Add Donation</button>
+          </form>
+        </article>
+
+        <article class="card" id="expenseForm">
+          <div class="card-header">
+            <h3>Add Expense</h3>
+            <span class="pill">Expense</span>
+          </div>
+
+          <form class="form-grid" onsubmit="addExpense(event)">
+            <div class="field">
+              <label>Expense Name</label>
+              <input id="expenseName" type="text" placeholder="Water bill" required>
+            </div>
+
+            <div class="field">
+              <label>Amount</label>
+              <input id="expenseAmount" type="number" placeholder="5000" required>
+            </div>
+
+            <div class="field">
+              <label>Category</label>
+              <select id="expenseCategory">
+                <option>Utilities</option>
+                <option>Maintenance</option>
+                <option>Salary</option>
+                <option>Other</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Date</label>
+              <input id="expenseDate" type="date">
+            </div>
+
+            <button class="submit-btn" type="submit">Add Expense</button>
+          </form>
+        </article>
+      </section>
+
+      <section class="card" id="reports">
+        <div class="card-header">
+          <h3>Latest Records</h3>
+          <span class="pill">Committee View</span>
+        </div>
+
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Record</th>
+              <th>Type</th>
+              <th>Date</th>
+              <th>Amount</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+
+         <tbody id="recordsTable"></tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+
+  <script>
+if (localStorage.getItem("loggedIn") !== "true") {
+  window.location.href = "login.html";
+}
+    function downloadPDF() {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+
+      const donations = document.getElementById("totalDonations").innerText;
+      const expenses = document.getElementById("totalExpenses").innerText;
+      const balance = document.getElementById("balance").innerText;
+
+      doc.setFontSize(18);
+      doc.text("Masjid Finance Monthly Report", 20, 20);
+
+      doc.setFontSize(12);
+      doc.text("Date: " + new Date().toLocaleDateString(), 20, 35);
+      doc.text("Total Donations: " + donations, 20, 55);
+      doc.text("Total Expenses: " + expenses, 20, 70);
+      doc.text("Balance: " + balance, 20, 85);
+
+      doc.save("report.pdf");
+    }
+
+    const formatLKR = (value) => `LKR ${Number(value).toLocaleString("en-LK")}`;
+
+    const demoData = {
+      donations: 185000,
+      expenses: 72500,
+      monthly: 61500
+    };
+
+    function updateDashboard() {
+      document.getElementById("totalDonations").textContent = formatLKR(demoData.donations);
+      document.getElementById("totalExpenses").textContent = formatLKR(demoData.expenses);
+      document.getElementById("balance").textContent = formatLKR(demoData.donations - demoData.expenses);
+      document.getElementById("monthTotal").textContent = formatLKR(demoData.monthly);
+    }
+
+    function setToday() {
+      const today = new Date();
+      const options = { weekday: "long", year: "numeric", month: "long", day: "numeric" };
+
+      document.getElementById("todayText").textContent =
+        `${today.toLocaleDateString("en-LK", options)} · Track donations, expenses and monthly balance.`;
+
+      document.getElementById("donationDate").valueAsDate = today;
+      document.getElementById("expenseDate").valueAsDate = today;
+    }
+
+async function addDonation(event) {
+  event.preventDefault();
+
+  const name = document.getElementById("donorName").value;
+  const amount = Number(document.getElementById("donationAmount").value);
+  const type = document.getElementById("donationMethod").value;
+  const date = document.getElementById("donationDate").value;
+
+  await fetch("http://localhost:3000/donation", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      date: date,
+      name: name,
+      amount: amount,
+      type: type
+    })
+  });
+
+  event.target.reset();
+  document.getElementById("donationDate").valueAsDate = new Date();
+
+  loadRealDashboard();
+loadLatestRecords();
+}
+    
+
+async function addExpense(event) {
+  event.preventDefault();
+
+  const title = document.getElementById("expenseName").value;
+  const amount = Number(document.getElementById("expenseAmount").value);
+  const category = document.getElementById("expenseCategory").value;
+  const date = document.getElementById("expenseDate").value;
+
+  await fetch("http://localhost:3000/expense", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      date: date,
+      title: title,
+      amount: amount,
+      category: category
+    })
+  });
+
+  event.target.reset();
+  document.getElementById("expenseDate").valueAsDate = new Date();
+
+  loadRealDashboard();
+loadLatestRecords();
+}
+
+    function addActivity(name, amount, type) {
+      const list = document.getElementById("activityList");
+
+      const item = document.createElement("div");
+      item.className = "activity-item";
+
+      item.innerHTML = `
+        <div class="activity-left">
+          <div class="activity-icon">${type === "in" ? "＋" : "−"}</div>
+          <div>
+            <p class="activity-title">${name}</p>
+            <p class="activity-date">Just now</p>
+          </div>
+        </div>
+        <p class="${type === "in" ? "amount-in" : "amount-out"}">
+          ${type === "in" ? "+" : "-"} ${formatLKR(amount)}
+        </p>
+      `;
+
+      list.prepend(item);
+    }
+
+    function addTableRow(name, type, amount, direction) {
+      const table = document.getElementById("recordsTable");
+
+      const row = document.createElement("tr");
+
+      row.innerHTML = `
+        <td>${name}</td>
+        <td>${type}</td>
+        <td>Today</td>
+        <td class="${direction === "in" ? "amount-in" : "amount-out"}">${formatLKR(amount)}</td>
+        <td><span class="status">Recorded</span></td>
+      `;
+
+      table.prepend(row);
+    }
+
+async function buildChart() {
+  const res = await fetch("http://localhost:3000/finance-chart");
+  const chartData = await res.json();
+
+  const months = [
+    ...new Set([
+      ...chartData.donations.map(item => item.month),
+      ...chartData.expenses.map(item => item.month)
+    ])
+  ];
+
+  const donationTotals = months.map(month => {
+    const found = chartData.donations.find(item => item.month === month);
+    return found ? found.total : 0;
+  });
+
+  const expenseTotals = months.map(month => {
+    const found = chartData.expenses.find(item => item.month === month);
+    return found ? found.total : 0;
+  });
+
+  const ctx = document.getElementById("financeChart");
+
+  const gradientIncome = ctx.getContext("2d").createLinearGradient(0, 0, 0, 320);
+  gradientIncome.addColorStop(0, "rgba(15, 143, 95, 0.55)");
+  gradientIncome.addColorStop(1, "rgba(15, 143, 95, 0.04)");
+
+  const gradientExpense = ctx.getContext("2d").createLinearGradient(0, 0, 0, 320);
+  gradientExpense.addColorStop(0, "rgba(216, 76, 76, 0.35)");
+  gradientExpense.addColorStop(1, "rgba(216, 76, 76, 0.04)");
+
+  new Chart(ctx, {
+    type: "line",
+    data: {
+      labels: months,
+      datasets: [
+        {
+          label: "Donations",
+          data: donationTotals,
+          tension: 0.45,
+          fill: true,
+          backgroundColor: gradientIncome,
+          borderColor: "#0f8f5f",
+          borderWidth: 3,
+          pointRadius: 3
+        },
+        {
+          label: "Expenses",
+          data: expenseTotals,
+          tension: 0.45,
+          fill: true,
+          backgroundColor: gradientExpense,
+          borderColor: "#d84c4c",
+          borderWidth: 3,
+          pointRadius: 3
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false
+    }
+  });
+}
+async function loadRealDashboard() {
+  const res = await fetch("http://localhost:3000/dashboard");
+  const data = await res.json();
+
+  document.getElementById("totalDonations").textContent = formatLKR(data.donations);
+  document.getElementById("totalExpenses").textContent = formatLKR(data.expenses);
+  document.getElementById("balance").textContent = formatLKR(data.balance);
+  document.getElementById("monthTotal").textContent = formatLKR(data.donations - data.expenses);
+}
+async function loadLatestRecords() {
+  const res = await fetch("http://localhost:3000/latest-records");
+  const records = await res.json();
+
+  activityList.innerHTML = records.slice(0, 5).map(record => {
+    const isDonation = record.record_type === "Donation";
+
+    return `
+      <div class="activity-item">
+        <div class="activity-left">
+          <div class="activity-icon">${isDonation ? "＋" : "−"}</div>
+          <div>
+            <p class="activity-title">${record.title}</p>
+            <p class="activity-date">${record.date || "No date"}</p>
+          </div>
+        </div>
+
+        <p class="${isDonation ? "amount-in" : "amount-out"}">
+          ${isDonation ? "+" : "-"} ${formatLKR(record.amount)}
+        </p>
+      </div>
+    `;
+  }).join("");
+
+  recordsTable.innerHTML = records.map(record => {
+    const isDonation = record.record_type === "Donation";
+
+    return `
+      <tr>
+        <td>${record.title}</td>
+        <td>${record.record_type}</td>
+        <td>${record.date || "-"}</td>
+        <td class="${isDonation ? "amount-in" : "amount-out"}">
+          ${formatLKR(record.amount)}
+        </td>
+        <td>
+          <span class="status">${record.category || "Recorded"}</span>
+          <br><br>
+
+          <button onclick="editRecord(${record.id}, '${record.record_type}', '${record.title}', ${record.amount})">
+            Edit
+          </button>
+<br><br>
+
+${isDonation ? `
+  <button onclick="generateReceipt('${record.title}', ${record.amount}, '${record.date}')">
+    Receipt
+  </button>
+` : ""}
+
+          <br><br>
+
+          <button onclick="deleteRecord(${record.id}, '${record.record_type}')">
+            Delete
+          </button>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+async function deleteRecord(id, type) {
+  const confirmDelete = confirm("Are you sure you want to delete this record?");
+
+  if (!confirmDelete) {
+    return;
+  }
+
+  const endpoint =
+    type === "Donation"
+      ? `http://localhost:3000/donation/${id}`
+      : `http://localhost:3000/expense/${id}`;
+
+  await fetch(endpoint, {
+    method: "DELETE"
+  });
+
+  loadRealDashboard();
+  loadLatestRecords();
+}
+
+async function editRecord(id, type, oldTitle, oldAmount) {
+  const newTitle = prompt("Edit title", oldTitle);
+
+  if (!newTitle) {
+    return;
+  }
+
+  const newAmount = prompt("Edit amount", oldAmount);
+
+  if (!newAmount) {
+    return;
+  }
+
+  const endpoint =
+    type === "Donation"
+      ? `http://localhost:3000/donation/${id}`
+      : `http://localhost:3000/expense/${id}`;
+
+  const body =
+    type === "Donation"
+      ? { name: newTitle, amount: Number(newAmount) }
+      : { title: newTitle, amount: Number(newAmount) };
+
+  await fetch(endpoint, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(body)
+  });
+
+  loadRealDashboard();
+  loadLatestRecords();
+}
+
+async function buildExpensePieChart() {
+  const res = await fetch("http://localhost:3000/expense-categories");
+  const data = await res.json();
+
+  const labels = data.map(item => item.category || "Other");
+  const totals = data.map(item => item.total);
+
+  const ctx = document.getElementById("expensePieChart");
+
+  new Chart(ctx, {
+    type: "pie",
+    data: {
+      labels: labels,
+      datasets: [{
+        data: totals,
+        backgroundColor: [
+          "#0f8f5f",
+          "#d84c4c",
+          "#d6a94f",
+          "#3b82f6",
+          "#8b5cf6"
+        ]
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false
+    }
+  });
+}
+function generateReceipt(name, amount, date) {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+
+  doc.setFontSize(20);
+  doc.text("Masjid Donation Receipt", 20, 20);
+
+  doc.setFontSize(12);
+  doc.text("Receipt Date: " + new Date().toLocaleDateString(), 20, 35);
+
+  doc.line(20, 42, 190, 42);
+
+  doc.setFontSize(14);
+  doc.text("Donor / Source: " + name, 20, 60);
+  doc.text("Donation Amount: LKR " + Number(amount).toLocaleString("en-LK"), 20, 75);
+  doc.text("Donation Date: " + (date || "-"), 20, 90);
+
+  doc.line(20, 105, 190, 105);
+
+  doc.setFontSize(11);
+  doc.text("This receipt confirms that the above donation was recorded in the Masjid Finance System.", 20, 120);
+
+  doc.text("Authorized Signature: ____________________", 20, 150);
+
+  doc.save("donation-receipt.pdf");
+}
+setToday();
+loadRealDashboard();
+loadLatestRecords();
+buildChart();
+buildExpensePieChart();
+  </script>
+</body>
+</html>

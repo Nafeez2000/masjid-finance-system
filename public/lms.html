@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>LMS</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="app-body">
+
+<div class="layout">
+
+  <aside class="sidebar pastel-sidebar">
+
+    <h2>Masjid LMS</h2>
+<button onclick="logout()">
+  Logout
+</button>
+
+    <a href="index.html">Finance</a>
+    <a href="staff.html">Staff</a>
+    <a href="lms-dashboard.html">LMS Dashboard</a>
+    <a href="lms.html" class="active">Grades</a>
+
+  </aside>
+
+  <main class="main">
+
+    <div class="hero pastel-hero">
+
+      <div>
+
+        <p class="eyebrow">
+          Learning Management System
+        </p>
+
+        <h1>
+          Manage Grades, Books & Chapters
+        </h1>
+
+        <p>
+          Create Islamic learning content with PDFs and video lessons.
+        </p>
+
+      </div>
+
+      <div class="hero-card">
+
+        <h3>Total Grades</h3>
+
+        <strong id="gradeCount">0</strong>
+
+      </div>
+
+    </div>
+
+    <section class="panel">
+
+      <h2>Add New Grade</h2>
+
+      <form id="gradeForm" class="inline-form">
+
+        <input id="gradeName" placeholder="Example: Grade 2" required>
+
+        <button type="submit">
+          Add Grade
+        </button>
+
+      </form>
+
+    </section>
+
+    <section class="panel">
+
+      <div class="section-header">
+
+        <h2>Grades</h2>
+
+        <span class="badge">
+          Choose a grade to manage books
+        </span>
+
+      </div>
+
+      <div id="gradesList" class="grade-grid"></div>
+
+    </section>
+
+  </main>
+
+</div>
+
+<script>
+if (localStorage.getItem("loggedIn") !== "true") {
+  window.location.href = "login.html";
+}
+function logout() {
+  localStorage.removeItem("loggedIn");
+  window.location.href = "login.html";
+}
+const API = "http://localhost:3000";
+
+gradeForm.addEventListener("submit", async function(e) {
+
+  e.preventDefault();
+
+  await fetch(`${API}/grade`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name: gradeName.value })
+  });
+
+  gradeName.value = "";
+
+  loadGrades();
+
+});
+
+async function loadGrades() {
+
+  const res = await fetch(`${API}/grades`);
+
+  const grades = await res.json();
+
+  gradeCount.innerText = grades.length;
+
+  gradesList.innerHTML = grades.map(g => `
+
+    <div class="grade-card">
+
+      <div class="grade-icon">📘</div>
+
+      <h3>${g.name}</h3>
+
+      <p>
+        Manage books and chapters for this grade.
+      </p>
+
+      <a href="books.html?grade_id=${g.id}&grade_name=${encodeURIComponent(g.name)}">
+        View Books
+      </a>
+
+    </div>
+
+  `).join("");
+
+}
+
+loadGrades();
+
+</script>
+
+</body>
+</html>
