@@ -1,0 +1,15 @@
+{
+  "name": "edu-integrity-check",
+  "version": "0.1.0",
+  "description": "AI-generated text detection tool for teachers and professors",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/detector.test.js"
+  },
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "dependencies": {
+    "express": "^5.2.1"
+  }
+}

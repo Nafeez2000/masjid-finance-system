@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Analyzer — ClarityCheck</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="nav">
+    <a href="/" class="brand">ClarityCheck</a>
+    <div class="nav-links">
+      <a href="/check.html">Analyzer</a>
+      <a href="/pricing.html">Pricing</a>
+    </div>
+  </div>
+
+  <div class="container">
+    <h1>Analyze a submission</h1>
+    <p style="color: var(--muted)">Paste the text below. Minimum ~40 characters; longer samples (300+ words) score more reliably.</p>
+
+    <textarea id="input" placeholder="Paste the student's text here..."></textarea>
+    <div style="margin-top: 14px;">
+      <button class="btn" id="analyzeBtn">Analyze</button>
+      <span id="status" style="margin-left: 12px; color: var(--muted);"></span>
+    </div>
+
+    <div id="result" class="result" style="display: none;"></div>
+  </div>
+
+  <footer>ClarityCheck — statistical indicator only, not a determination of academic misconduct.</footer>
+
+  <script src="/js/check.js"></script>
+</body>
+</html>

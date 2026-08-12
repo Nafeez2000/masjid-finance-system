@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Pricing — ClarityCheck</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="nav">
+    <a href="/" class="brand">ClarityCheck</a>
+    <div class="nav-links">
+      <a href="/check.html">Analyzer</a>
+      <a href="/pricing.html">Pricing</a>
+    </div>
+  </div>
+
+  <div class="container">
+    <h1 style="text-align:center;">Simple pricing for individual educators</h1>
+    <p style="text-align:center; color: var(--muted);">No procurement, no contracts. Cancel anytime.</p>
+
+    <div class="pricing-grid">
+      <div class="card price-card">
+        <h3>Free</h3>
+        <div class="price">$0</div>
+        <ul>
+          <li>5 checks / month</li>
+          <li>Full signal breakdown</li>
+          <li>No credit card required</li>
+        </ul>
+        <a class="btn secondary" href="/check.html">Start free</a>
+      </div>
+      <div class="card price-card" style="border-color: var(--accent);">
+        <h3>Educator</h3>
+        <div class="price">$9<span>/mo</span></div>
+        <ul>
+          <li>Unlimited checks</li>
+          <li>Full signal breakdown</li>
+          <li>Export PDF reports</li>
+          <li>Email support</li>
+        </ul>
+        <a class="btn" href="mailto:hello@example.com?subject=ClarityCheck%20Educator%20plan">Get started</a>
+      </div>
+      <div class="card price-card">
+        <h3>Department</h3>
+        <div class="price">Custom</div>
+        <ul>
+          <li>Multiple teacher seats</li>
+          <li>Shared submission history</li>
+          <li>Priority support</li>
+          <li>Early access to plagiarism matching</li>
+        </ul>
+        <a class="btn secondary" href="mailto:hello@example.com?subject=ClarityCheck%20Department%20plan">Contact us</a>
+      </div>
+    </div>
+
+    <p style="color: var(--muted); margin-top: 32px; font-size: 0.9rem;">
+      Billing integration (Stripe) is not wired up yet in this build — checkout links currently
+      route to email. See the README for the implementation plan.
+    </p>
+  </div>
+
+  <footer>ClarityCheck — statistical indicator only, not a determination of academic misconduct.</footer>
+</body>
+</html>
